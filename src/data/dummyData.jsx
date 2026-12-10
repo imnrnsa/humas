@@ -1,0 +1,138 @@
+export const kategoriData = [
+  {
+    id: 1,
+    nama_kategori: "Kegiatan",
+    deskripsi: "Berita mengenai kegiatan perusahaan",
+  },
+  {
+    id: 2,
+    nama_kategori: "Pemerintahan",
+    deskripsi: "Berita yang berkaitan dengan pemerintahan",
+  },
+  {
+    id: 3,
+    nama_kategori: "Program",
+    deskripsi: "Berita mengenai program perusahaan",
+  },
+  {
+    id: 4,
+    nama_kategori: "Sosialisasi",
+    deskripsi: "Berita mengenai kegiatan sosialisasi",
+  },
+];
+
+export const beritaData = [
+  {
+    id: 1,
+    tanggal: "2026-09-01",
+    judul: "Kegiatan Sosialisasi Program Perusahaan",
+    kategori_id: 1,
+    sumber: "Website",
+    penulis: "Admin Humas",
+    status: "Published",
+    isi: "Kegiatan sosialisasi program perusahaan kepada masyarakat.",
+  },
+  {
+    id: 2,
+    tanggal: "2026-09-02",
+    judul: "Kunjungan Kepala Daerah ke Perusahaan",
+    kategori_id: 2,
+    sumber: "Media",
+    penulis: "Admin Humas",
+    status: "Published",
+    isi: "Kunjungan kepala daerah dalam rangka kegiatan perusahaan.",
+  },
+  {
+    id: 3,
+    tanggal: "2026-09-03",
+    judul: "Program Baru Perusahaan Tahun 2026",
+    kategori_id: 3,
+    sumber: "Website",
+    penulis: "Admin Humas",
+    status: "Draft",
+    isi: "Informasi mengenai program baru perusahaan.",
+  },
+  {
+    id: 4,
+    tanggal: "2026-08-14",
+    judul: "Peluncuran Layanan Baru Komunikasi Publik",
+    kategori_id: 4,
+    sumber: "Radio",
+    penulis: "Tim Humas",
+    status: "Published",
+    isi: "Layanan komunikasi publik baru diluncurkan untuk memperkuat penyebaran informasi.",
+  },
+  {
+    id: 5,
+    tanggal: "2026-10-09",
+    judul: "Forum Kolaborasi Masyarakat dan Perusahaan",
+    kategori_id: 1,
+    sumber: "Website",
+    penulis: "Admin Humas",
+    status: "Published",
+    isi: "Forum kolaborasi digelar untuk membahas sinergi program masyarakat.",
+  },
+];
+
+export const kegiatanData = [
+  {
+    id: 1,
+    nama: "Rapat Koordinasi Humas",
+    tanggal: "2026-09-05",
+    lokasi: "Ruang Rapat Utama",
+    jenis: "Internal",
+    deskripsi: "Koordinasi internal terkait program komunikasi dan media.",
+    status: "Selesai",
+  },
+  {
+    id: 2,
+    nama: "Sosialisasi Program Desa",
+    tanggal: "2026-09-12",
+    lokasi: "Kecamatan Madu",
+    jenis: "Eksternal",
+    deskripsi: "Penyuluhan program kepada masyarakat desa sekitar perusahaan.",
+    status: "Berjalan",
+  },
+  {
+    id: 3,
+    nama: "Pelatihan Media Digital",
+    tanggal: "2026-10-02",
+    lokasi: "Aula Perusahaan",
+    jenis: "Pelatihan",
+    deskripsi: "Pelatihan penggunaan media digital untuk komunikasi publik.",
+    status: "Terjadwal",
+  },
+];
+
+export const publikasiData = [
+  {
+    id: 1,
+    judul: "Laporan Kegiatan Triwulan III",
+    tanggal: "2026-09-15",
+    media: "Website Resmi",
+    kategori: "Laporan",
+    link: "https://example.com/laporan-triwulan-3",
+    deskripsi: "Dokumen ringkasan kegiatan dan capaian triwulan III.",
+    status: "Published",
+  },
+  {
+    id: 2,
+    judul: "Press Release Program Sosialisasi",
+    tanggal: "2026-09-18",
+    media: "Media Lokal",
+    kategori: "Press Release",
+    link: "https://example.com/press-release-sosialisasi",
+    deskripsi: "Rilis media tentang pelaksanaan sosialisasi program perusahaan.",
+    status: "Draft",
+  },
+  {
+    id: 3,
+    judul: "Infografis Kegiatan Publik",
+    tanggal: "2026-10-04",
+    media: "Instagram",
+    kategori: "Infografis",
+    link: "https://example.com/infografis-kegiatan-publik",
+    deskripsi: "Infografis ringkas mengenai kegiatan dan dampak sosial program.",
+    status: "Published",
+  },
+];

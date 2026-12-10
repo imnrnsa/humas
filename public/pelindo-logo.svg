@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 100" role="img" aria-labelledby="title">
+  <title id="title">Pelindo</title>
+  <path fill="#2bb8e6" d="M50 3C23.5 3 3 23.5 3 50v43h18V50c0-16.5 12.5-29 29-29h16V3H50Z"/>
+  <path fill="#0878b9" d="M50 3h29v47c0 27.5-21 47-48 47H21V78h10c17 0 30-12.5 30-28V21H50V3Z"/>
+  <path fill="#fff" d="M3 66h18v18H3zM21 66h18v18H21z"/>
+  <text x="101" y="78" fill="#0878b9" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="700" letter-spacing="1">PELINDO</text>
+</svg>

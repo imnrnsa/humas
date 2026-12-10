@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "Inter", "Segoe UI", sans-serif;
+  color: #163d62;
+  background-color: #f8f3ee;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --bg-soft: #eaf5ff;
+  --bg-panel: rgba(255, 255, 255, 0.8);
+  --line: #d7e9f8;
+  --pelindo-900: #07558a;
+  --pelindo-700: #0878bc;
+  --pelindo-500: #14a9e8;
+  --shadow-soft: 0 18px 40px rgba(10, 78, 135, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #eef8ff 0%, #e4f2ff 55%, #f6fbff 100%);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #dcecf9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8db9dc;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5e9dcb;
+}
+
+input::placeholder {
+  color: #7893aa;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
