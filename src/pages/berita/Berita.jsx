@@ -7,9 +7,12 @@ const STORAGE_KEY = "beritaData";
 const emptyForm = {
   judul: "",
   tanggal: "",
+  kategori_id: "",
   sumber: "",
+  penulis: "",
   link: "",
   isi: "",
+  foto: "",
 };
 
 const getInitialData = () => {
@@ -43,7 +46,9 @@ function Berita() {
       ? "edit"
       : location.pathname.includes("/berita/detail/")
         ? "detail"
-        : "list";
+        : location.pathname === "/berita/draft"
+          ? "draft"
+          : "list";
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(beritaList));
@@ -63,15 +68,18 @@ function Berita() {
       setForm({
         ...selectedBerita,
         kategori_id: Number(selectedBerita.kategori_id),
+        penulis: selectedBerita.penulis || "",
+        foto: selectedBerita.foto || "",
       });
     }
   }, [beritaList, currentMode, params.id]);
 
   const hasil = useMemo(() => {
-    return beritaList.filter((berita) =>
-      berita.judul.toLowerCase().includes(search.toLowerCase())
-    );
-  }, [beritaList, search]);
+    return beritaList.filter((berita) => {
+      const isDraft = currentMode !== "draft" || berita.status === "Draft";
+      return isDraft && berita.judul.toLowerCase().includes(search.toLowerCase());
+    });
+  }, [beritaList, currentMode, search]);
 
   const getKategori = (id) => {
     const kategori = kategoriData.find((item) => item.id === id);
@@ -82,14 +90,20 @@ function Berita() {
     const { name, value } = event.target;
     setForm((prev) => ({
       ...prev,
-      [name]: name === "kategori_id" ? Number(value) : value,
+      [name]: name === "kategori_id" && value ? Number(value) : value,
     }));
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (!form.judul.trim() || !form.tanggal || !form.sumber.trim() || !form.isi.trim()) {
+    if (
+      !form.judul.trim() ||
+      !form.tanggal ||
+      !form.kategori_id ||
+      !form.sumber.trim() ||
+      !form.isi.trim()
+    ) {
       alert("Mohon lengkapi semua data berita sebelum disimpan.");
       return;
     }
@@ -103,6 +117,7 @@ function Berita() {
                 ...form,
                 judul: form.judul.trim(),
                 sumber: form.sumber.trim(),
+                penulis: form.penulis.trim(),
                 link: form.link.trim(),
                 isi: form.isi.trim(),
               }
@@ -118,12 +133,50 @@ function Berita() {
       id: Date.now(),
       judul: form.judul.trim(),
       sumber: form.sumber.trim(),
+      penulis: form.penulis.trim(),
       link: form.link.trim(),
       isi: form.isi.trim(),
+      foto: form.foto,
       status: "Draft",
     };
 
     setBeritaList((prev) => [newBerita, ...prev]);
+    navigate("/berita");
+  };
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("File yang dipilih harus berupa gambar.");
+      event.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setForm((prev) => ({ ...prev, foto: String(reader.result) }));
+    };
+    reader.onerror = () => {
+      console.error("Gagal membaca file foto berita.");
+      alert("Foto berita gagal dibaca. Silakan coba lagi.");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePublish = (id) => {
+    const berita = beritaList.find((item) => String(item.id) === String(id));
+    if (!berita || berita.status !== "Draft") return;
+
+    const confirmed = window.confirm(`Publikasikan berita "${berita.judul}"?`);
+    if (!confirmed) return;
+
+    setBeritaList((prev) =>
+      prev.map((item) =>
+        String(item.id) === String(id) ? { ...item, status: "Published" } : item
+      )
+    );
     navigate("/berita");
   };
 
@@ -194,6 +247,26 @@ function Berita() {
             </div>
 
             <div>
+              <label htmlFor="kategori_id" className="mb-2 block text-sm font-medium text-slate-700">
+                Kategori
+              </label>
+              <select
+                id="kategori_id"
+                name="kategori_id"
+                value={form.kategori_id}
+                onChange={handleChange}
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 outline-none transition focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100"
+              >
+                <option value="">Pilih kategori</option>
+                {kategoriData.map((kategori) => (
+                  <option key={kategori.id} value={kategori.id}>
+                    {kategori.nama_kategori}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
               <label htmlFor="sumber" className="mb-2 block text-sm font-medium text-slate-700">
                 Sumber
               </label>
@@ -203,6 +276,20 @@ function Berita() {
                 value={form.sumber}
                 onChange={handleChange}
                 placeholder="Contoh: Website, Media, Kominfo"
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 outline-none transition focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="penulis" className="mb-2 block text-sm font-medium text-slate-700">
+                Penulis
+              </label>
+              <input
+                id="penulis"
+                name="penulis"
+                value={form.penulis}
+                onChange={handleChange}
+                placeholder="Nama penulis"
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 outline-none transition focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100"
               />
             </div>
@@ -220,6 +307,27 @@ function Berita() {
                 placeholder="https://example.com/berita"
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 outline-none transition focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100"
               />
+            </div>
+
+            <div className="md:col-span-2">
+              <label htmlFor="foto" className="mb-2 block text-sm font-medium text-slate-700">
+                Foto berita
+              </label>
+              <input
+                id="foto"
+                name="foto"
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition file:mr-4 file:rounded-xl file:border-0 file:bg-cyan-100 file:px-4 file:py-2 file:font-semibold file:text-cyan-700 hover:file:bg-cyan-200"
+              />
+              {form.foto ? (
+                <img
+                  src={form.foto}
+                  alt="Pratinjau foto berita"
+                  className="mt-4 max-h-64 rounded-2xl object-cover"
+                />
+              ) : null}
             </div>
 
             <div className="md:col-span-2">
@@ -319,6 +427,14 @@ function Berita() {
 
           <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">{selectedBerita.judul}</h2>
 
+          {selectedBerita.foto ? (
+            <img
+              src={selectedBerita.foto}
+              alt={`Foto berita: ${selectedBerita.judul}`}
+              className="mt-6 max-h-[28rem] w-full rounded-2xl object-cover"
+            />
+          ) : null}
+
           <div className="mt-6 grid gap-4 text-sm text-slate-600 sm:grid-cols-3">
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Tanggal</p>
@@ -356,13 +472,24 @@ function Berita() {
           </div>
 
           <div className="mt-8 flex justify-end">
-            <button
-              type="button"
-              onClick={() => handleDelete(selectedBerita.id)}
-              className="inline-flex items-center rounded-2xl bg-rose-100 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-200"
-            >
-              Hapus Berita
-            </button>
+            <div className="flex gap-2">
+              {selectedBerita.status === "Draft" ? (
+                <button
+                  type="button"
+                  onClick={() => handlePublish(selectedBerita.id)}
+                  className="inline-flex items-center rounded-2xl bg-emerald-100 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-200"
+                >
+                  Publikasikan
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => handleDelete(selectedBerita.id)}
+                className="inline-flex items-center rounded-2xl bg-rose-100 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-200"
+              >
+                Hapus Berita
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -374,7 +501,9 @@ function Berita() {
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-sm font-medium uppercase tracking-[0.22em] text-cyan-600">Berita</p>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900">Data Berita</h1>
+          <h1 className="mt-2 text-3xl font-bold text-slate-900">
+            {currentMode === "draft" ? "Draft Berita" : "Data Berita"}
+          </h1>
         </div>
 
         <Link
@@ -450,6 +579,15 @@ function Berita() {
                         >
                           Edit
                         </Link>
+                        {berita.status === "Draft" ? (
+                          <button
+                            type="button"
+                            onClick={() => handlePublish(berita.id)}
+                            className="rounded-xl bg-emerald-100 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-200"
+                          >
+                            Publikasikan
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           onClick={() => handleDelete(berita.id)}

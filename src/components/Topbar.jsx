@@ -103,6 +103,7 @@ function Topbar({ onMenuClick }) {
       <div className="relative min-w-0 flex-1">
         <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
         <input
+          id="global-search"
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}

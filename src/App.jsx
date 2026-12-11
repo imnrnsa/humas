@@ -23,6 +23,7 @@ function App() {
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/berita" element={<Berita />} />
+          <Route path="/berita/draft" element={<Berita />} />
           <Route path="/berita/tambah" element={<Berita />} />
           <Route path="/berita/detail/:id" element={<Berita />} />
           <Route path="/berita/edit/:id" element={<Berita />} />
