@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { beritaData, kegiatanData, kategoriData } from "../data/dummyData";
-import { readStoredList } from "../data/readStoredList";
+import { getActivities, getCategories, getNews } from "../data/api";
+import { useApiList } from "../data/useApiList";
 import Icon from "./Icon";
 
 function formatDate(value) {
@@ -15,8 +15,15 @@ function Topbar({ onMenuClick }) {
   const headerRef = useRef(null);
   const [search, setSearch] = useState("");
   const [menu, setMenu] = useState("");
-  const berita = readStoredList("beritaData", beritaData);
-  const kegiatan = readStoredList("kegiatanData", kegiatanData);
+  const { data: berita, error: newsError, reload: reloadNews } = useApiList(getNews);
+  const { data: kegiatan, error: activitiesError, reload: reloadActivities } = useApiList(getActivities);
+  const { data: kategoriData, error: categoriesError, reload: reloadCategories } = useApiList(getCategories);
+  const dataError = newsError || activitiesError || categoriesError;
+  const reloadData = () => {
+    reloadNews();
+    reloadActivities();
+    reloadCategories();
+  };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -32,7 +39,7 @@ function Topbar({ onMenuClick }) {
     const newsMatches = berita
       .filter((item) => {
         const category = kategoriData.find((kategori) => kategori.id === Number(item.kategori_id));
-        return `${item.judul} ${item.sumber || ""} ${category?.nama_kategori || ""}`
+        return `${item.judul} ${category?.nama_kategori || ""}`
           .toLowerCase()
           .includes(query);
       })
@@ -53,7 +60,7 @@ function Topbar({ onMenuClick }) {
         type: "calendar",
       }));
     return [...newsMatches, ...eventMatches].slice(0, 6);
-  }, [berita, kegiatan, search]);
+  }, [berita, kegiatan, kategoriData, search]);
 
   const latestNotifications = useMemo(() => [
     ...berita.slice().sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal)).slice(0, 2).map((item) => ({
@@ -113,9 +120,24 @@ function Topbar({ onMenuClick }) {
           aria-label="Cari berita dan kegiatan"
           className="w-full max-w-[540px] rounded-full border border-blue-100 bg-white py-2.5 pl-11 pr-4 text-sm text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-300 focus:ring-4 focus:ring-sky-100"
         />
+        {dataError && !search.trim() ? (
+          <div className="absolute left-0 top-[calc(100%+6px)] flex items-center gap-2 text-xs text-rose-700" role="alert">
+            <span>Gagal memuat data dari database.</span>
+            <button type="button" onClick={reloadData} className="font-bold underline">
+              Coba lagi
+            </button>
+          </div>
+        ) : null}
         {search.trim() && (
           <div className="absolute left-0 right-0 top-[calc(100%+10px)] z-50 max-w-[540px] overflow-hidden rounded-2xl border border-blue-100 bg-white p-2 shadow-xl shadow-blue-950/10">
-            {results.length ? results.map((item) => (
+            {dataError ? (
+              <p className="px-3 py-4 text-sm text-rose-700" role="alert">
+                Data pencarian gagal dimuat.{" "}
+                <button type="button" onClick={reloadData} className="font-semibold underline">
+                  Coba lagi
+                </button>
+              </p>
+            ) : results.length ? results.map((item) => (
               <button
                 key={`${item.type}-${item.to}`}
                 type="button"
@@ -159,7 +181,14 @@ function Topbar({ onMenuClick }) {
                   {latestNotifications.length}
                 </span>
               </div>
-              {latestNotifications.length ? latestNotifications.map((item) => (
+              {dataError ? (
+                <p className="px-2 py-3 text-sm text-rose-700" role="alert">
+                  Notifikasi gagal dimuat dari database.
+                  <button type="button" onClick={reloadData} className="ml-1 font-semibold underline">
+                    Coba lagi
+                  </button>
+                </p>
+              ) : latestNotifications.length ? latestNotifications.map((item) => (
                 <button
                   key={item.to}
                   type="button"

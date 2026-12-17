@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
+import ApiRequestState from "../components/ApiRequestState";
 import Icon from "../components/Icon";
-import { beritaData, kegiatanData, kategoriData, publikasiData } from "../data/dummyData";
-import { readStoredList } from "../data/readStoredList";
+import { getActivities, getCategories, getNews } from "../data/api";
+import { useApiList } from "../data/useApiList";
 
 const portImage = "/pelabuhan.png";
 
@@ -37,10 +38,18 @@ function Sparkline({ color, id }) {
 }
 
 function Dashboard() {
-  const berita = readStoredList("beritaData", beritaData);
-  const kegiatan = readStoredList("kegiatanData", kegiatanData);
-  const publikasi = readStoredList("publikasiData", publikasiData);
+  const { data: berita, isLoading: newsLoading, error: newsError, reload: reloadNews } = useApiList(getNews);
+  const { data: kegiatan, isLoading: activitiesLoading, error: activitiesError, reload: reloadActivities } = useApiList(getActivities);
+  const { data: kategoriData, isLoading: categoriesLoading, error: categoriesError, reload: reloadCategories } = useApiList(getCategories);
+  const dataLoading = newsLoading || activitiesLoading || categoriesLoading;
+  const dataError = newsError || activitiesError || categoriesError;
+  const reloadData = () => {
+    reloadNews();
+    reloadActivities();
+    reloadCategories();
+  };
   const latestNews = berita
+    .filter((item) => item.status === "Published")
     .slice()
     .sort((a, b) => (parseLocalDate(b.tanggal)?.getTime() || 0) - (parseLocalDate(a.tanggal)?.getTime() || 0))
     .slice(0, 3);
@@ -72,26 +81,11 @@ function Dashboard() {
       color: "#8170f5",
       tile: "bg-violet-50 text-violet-600",
     },
-    {
-      label: "Draft Berita",
-      value: berita.filter((item) => String(item.status).toLowerCase() === "draft").length,
-      note: "Menunggu publikasi",
-      icon: "folder",
-      color: "#ffb436",
-      tile: "bg-amber-50 text-amber-600",
-    },
-    {
-      label: "Dokumentasi",
-      value: publikasi.length,
-      note: "Publikasi terdokumentasi",
-      icon: "file",
-      color: "#16c6d4",
-      tile: "bg-cyan-50 text-cyan-600",
-    },
   ];
 
   return (
     <div className="space-y-4 sm:space-y-5">
+      <ApiRequestState isLoading={dataLoading} error={dataError} onRetry={reloadData} />
       <section
         className="relative isolate flex min-h-[220px] overflow-hidden rounded-[22px] bg-[#0874b5] shadow-[0_12px_30px_rgba(7,85,138,0.2)] sm:min-h-[245px] lg:min-h-[250px]"
         style={{
@@ -119,7 +113,7 @@ function Dashboard() {
         </div>
       </section>
 
-      <section aria-label="Statistik" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Statistik" className="grid gap-3 sm:grid-cols-2">
         {stats.map((item, index) => (
           <article
             key={item.label}
@@ -157,8 +151,6 @@ function Dashboard() {
           {upcomingEvents.length ? (
             <div className="divide-y divide-blue-50">
               {upcomingEvents.map((item) => {
-                const eventDate = parseLocalDate(item.tanggal);
-                const daysToEvent = Math.ceil((eventDate - today) / 86400000);
                 return (
                   <Link
                     key={item.id}
@@ -183,10 +175,6 @@ function Dashboard() {
                         </span>
                       </div>
                     </div>
-                    <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-                      <Icon name="clock" className="h-3.5 w-3.5" />
-                      {daysToEvent <= 7 ? "Dalam 7 Hari" : item.status || "Terjadwal"}
-                    </span>
                   </Link>
                 );
               })}

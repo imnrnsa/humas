@@ -1,28 +1,21 @@
 import { useMemo } from "react";
-import { beritaData, kategoriData, kegiatanData, publikasiData } from "../data/dummyData";
-
-const STORAGE_KEYS = ["beritaData", "kegiatanData", "publikasiData"];
-
-const getStoredData = (key, fallback) => {
-  try {
-    const saved = localStorage.getItem(key);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch (error) {
-    console.error(`Gagal membaca ${key}:`, error);
-  }
-
-  return fallback;
-};
+import ApiRequestState from "../components/ApiRequestState";
+import { getActivities, getCategories, getNews, getPublications } from "../data/api";
+import { useApiList } from "../data/useApiList";
 
 function Rekap() {
-  const beritaList = getStoredData(STORAGE_KEYS[0], beritaData);
-  const kegiatanList = getStoredData(STORAGE_KEYS[1], kegiatanData);
-  const publikasiList = getStoredData(STORAGE_KEYS[2], publikasiData);
+  const { data: beritaList, isLoading: newsLoading, error: newsError, reload: reloadNews } = useApiList(getNews);
+  const { data: kegiatanList, isLoading: activitiesLoading, error: activitiesError, reload: reloadActivities } = useApiList(getActivities);
+  const { data: publikasiList, isLoading: publicationsLoading, error: publicationsError, reload: reloadPublications } = useApiList(getPublications);
+  const { data: kategoriData, isLoading: categoriesLoading, error: categoriesError, reload: reloadCategories } = useApiList(getCategories);
+  const dataLoading = newsLoading || activitiesLoading || publicationsLoading || categoriesLoading;
+  const dataError = newsError || activitiesError || publicationsError || categoriesError;
+  const reloadData = () => {
+    reloadNews();
+    reloadActivities();
+    reloadPublications();
+    reloadCategories();
+  };
 
   const totalBerita = beritaList.length;
   const totalKegiatan = kegiatanList.length;
@@ -74,6 +67,8 @@ function Rekap() {
         <p className="text-sm font-medium uppercase tracking-[0.22em] text-blue-600">Rekap Data</p>
         <h1 className="mt-2 text-3xl font-bold text-slate-900">Data Humas</h1>
       </div>
+
+      <ApiRequestState isLoading={dataLoading} error={dataError} onRetry={reloadData} />
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { publikasiData } from "../data/dummyData";
-
-const STORAGE_KEY = "publikasiData";
+import ApiRequestState from "../components/ApiRequestState";
+import { createPublication, deletePublication, getPublications, updatePublication } from "../data/api";
+import { useApiList } from "../data/useApiList";
 
 const emptyForm = {
   judul: "",
@@ -14,29 +14,13 @@ const emptyForm = {
   status: "Published",
 };
 
-const getInitialData = () => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch (error) {
-    console.error("Gagal membaca data publikasi:", error);
-  }
-
-  return publikasiData;
-};
-
 function Publikasi() {
   const location = useLocation();
   const navigate = useNavigate();
   const params = useParams();
   const [search, setSearch] = useState("");
   const [form, setForm] = useState(emptyForm);
-  const [data, setData] = useState(getInitialData);
+  const { data, isLoading, error, reload } = useApiList(getPublications);
 
   const currentMode = location.pathname.includes("/publikasi/tambah")
     ? "tambah"
@@ -45,10 +29,6 @@ function Publikasi() {
       : location.pathname.includes("/publikasi/detail/")
         ? "detail"
         : "list";
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [data]);
 
   useEffect(() => {
     if (currentMode === "tambah") {
@@ -75,7 +55,7 @@ function Publikasi() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!form.judul.trim() || !form.tanggal || !form.media.trim() || !form.deskripsi.trim()) {
@@ -84,46 +64,50 @@ function Publikasi() {
     }
 
     if (currentMode === "edit" && params.id) {
-      setData((prev) =>
-        prev.map((item) =>
-          String(item.id) === String(params.id)
-            ? {
-                ...item,
-                ...form,
-                judul: form.judul.trim(),
-                media: form.media.trim(),
-                deskripsi: form.deskripsi.trim(),
-              }
-            : item
-        )
-      );
-      navigate("/publikasi");
+      try {
+        await updatePublication(params.id, {
+          ...form,
+          judul: form.judul.trim(),
+          media: form.media.trim(),
+          deskripsi: form.deskripsi.trim(),
+        });
+        navigate("/publikasi");
+      } catch (requestError) {
+        console.error("Gagal memperbarui publikasi:", requestError);
+        window.alert(`Publikasi gagal diperbarui: ${requestError.message}`);
+      }
       return;
     }
 
-    const newItem = {
-      ...form,
-      id: Date.now(),
-      judul: form.judul.trim(),
-      media: form.media.trim(),
-      deskripsi: form.deskripsi.trim(),
-    };
-
-    setData((prev) => [newItem, ...prev]);
-    navigate("/publikasi");
+    try {
+      await createPublication({
+        ...form,
+        judul: form.judul.trim(),
+        media: form.media.trim(),
+        deskripsi: form.deskripsi.trim(),
+      });
+      navigate("/publikasi");
+    } catch (requestError) {
+      console.error("Gagal menyimpan publikasi:", requestError);
+      window.alert(`Publikasi gagal disimpan: ${requestError.message}`);
+    }
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     const selected = data.find((item) => String(item.id) === String(id));
     if (!selected) return;
 
     const confirmed = window.confirm(`Apakah Anda yakin ingin menghapus publikasi "${selected.judul}"?`);
     if (!confirmed) return;
 
-    setData((prev) => prev.filter((item) => String(item.id) !== String(id)));
-
-    if (currentMode !== "list") {
-      navigate("/publikasi");
+    try {
+      await deletePublication(id);
+      if (currentMode !== "list") {
+        navigate("/publikasi");
+      }
+    } catch (requestError) {
+      console.error("Gagal menghapus publikasi:", requestError);
+      window.alert(`Publikasi gagal dihapus: ${requestError.message}`);
     }
   };
 
@@ -132,6 +116,7 @@ function Publikasi() {
 
     return (
       <div className="p-6 md:p-8">
+        <ApiRequestState isLoading={isLoading} error={error} onRetry={reload} />
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-medium uppercase tracking-[0.22em] text-blue-600">Publikasi</p>
@@ -279,9 +264,18 @@ function Publikasi() {
   if (currentMode === "detail") {
     const selected = data.find((item) => String(item.id) === String(params.id));
 
+    if (isLoading || error) {
+      return (
+        <div className="p-6 md:p-8">
+          <ApiRequestState isLoading={isLoading} error={error} onRetry={reload} />
+        </div>
+      );
+    }
+
     if (!selected) {
       return (
         <div className="p-6 md:p-8">
+          <ApiRequestState isLoading={isLoading} error={error} onRetry={reload} />
           <div className="rounded-[28px] border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
             Data publikasi tidak ditemukan.
             <div className="mt-4">
@@ -428,7 +422,7 @@ function Publikasi() {
               </tr>
             </thead>
             <tbody>
-              {filteredData.length > 0 ? (
+              {!isLoading && !error && filteredData.length > 0 ? (
                 filteredData.map((item, index) => (
                   <tr key={item.id} className="border-t border-slate-200 hover:bg-slate-50/80">
                     <td className="px-4 py-3">{index + 1}</td>
@@ -474,13 +468,13 @@ function Publikasi() {
                     </td>
                   </tr>
                 ))
-              ) : (
+              ) : !isLoading && !error ? (
                 <tr>
                   <td colSpan="7" className="px-4 py-10 text-center text-slate-500">
                     Tidak ada data publikasi yang cocok dengan pencarian.
                   </td>
                 </tr>
-              )}
+              ) : null}
             </tbody>
           </table>
         </div>
