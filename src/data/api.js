@@ -17,7 +17,7 @@ async function request(path, { method = "GET", body } = {}) {
   try {
     response = await fetch(`${API_BASE_URL}${path}`, options);
   } catch {
-    throw new Error("Tidak dapat terhubung ke API. Pastikan server backend dan MySQL Laragon aktif.");
+    throw new Error("Tidak dapat terhubung ke API. Periksa server backend dan koneksi database.");
   }
 
   const contentType = response.headers.get("content-type") || "";

@@ -34,4 +34,13 @@ CRUD berita, kegiatan, publikasi, dashboard, pencarian, dan rekap membaca/menuli
 
 Data yang sudah tersimpan di `localStorage` atau IndexedDB sebelum konfigurasi ini **tidak otomatis dipindahkan** ke MySQL. Simpan salinannya sebelum mulai menggunakan database baru. Login saat ini masih memakai akun demo `admin` / `admin123`; autentikasi belum disimpan di database.
 
-Backend ini dikonfigurasi untuk penggunaan lokal Laragon dan hanya mendengarkan pada `127.0.0.1`. Sebelum dipublikasikan ke jaringan atau internet, tambahkan autentikasi/otorisasi API dan konfigurasi deployment yang sesuai.
+## Deploy ke Vercel
+
+Vercel menjalankan frontend Vite sebagai static site dan endpoint di `api/[...path].js` sebagai serverless function. Fungsi ini menggunakan API Express yang sama dengan development.
+
+1. Hubungkan repository ke Vercel dan deploy dengan pengaturan Vite yang terdeteksi otomatis.
+2. Sediakan MySQL yang dapat diakses dari internet, lalu impor `database/schema.sql` ke database tersebut. MySQL Laragon di komputer lokal tidak dapat digunakan oleh deployment Vercel.
+3. Tambahkan environment variables di **Vercel → Project → Settings → Environment Variables**: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, dan `DB_NAME`. Gunakan kredensial database yang hanya memiliki akses ke database aplikasi.
+4. Redeploy setelah mengubah environment variables. Verifikasi API di `/api/health`; respons `{"status":"ok"}` menandakan API dan koneksi database berhasil.
+
+Backend ini juga tetap dapat dijalankan secara lokal dengan Laragon seperti langkah di atas. Login saat ini masih memakai akun demo `admin` / `admin123`; autentikasi belum disimpan di database.

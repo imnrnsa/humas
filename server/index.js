@@ -1,5 +1,7 @@
 import express from "express";
 import multer from "multer";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import pool from "./db.js";
 
 const app = express();
@@ -401,11 +403,15 @@ app.use((error, _request, response, _next) => {
   console.error("API error:", error);
   const status = error.status || (error.code === "LIMIT_FILE_SIZE" ? 413 : 500);
   const message = status >= 500
-    ? "Terjadi kesalahan server/database. Pastikan MySQL Laragon aktif dan skema sudah diimpor."
+    ? "Terjadi kesalahan server/database. Pastikan konfigurasi database benar dan skema sudah diimpor."
     : error.message;
   response.status(status).json({ message });
 });
 
-app.listen(port, "127.0.0.1", () => {
-  console.log(`SIRHUMAS API berjalan di http://127.0.0.1:${port}`);
-});
+export default app;
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  app.listen(port, "127.0.0.1", () => {
+    console.log(`SIRHUMAS API berjalan di http://127.0.0.1:${port}`);
+  });
+}
